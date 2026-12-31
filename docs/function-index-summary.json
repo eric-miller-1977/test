@@ -1,0 +1,12 @@
+{
+  "input": "kb.exe.cpp.c",
+  "total_lines": 735668,
+  "candidate_functions": 1956,
+  "auto_named_functions": 1951,
+  "named_or_runtime_functions": 5,
+  "limitations": [
+    "Heuristic signature detection; inspect results before relying on ranges.",
+    "Does not infer original types, class ownership, calling conventions, or semantics.",
+    "Does not compile or rewrite the decompiler output."
+  ]
+}
