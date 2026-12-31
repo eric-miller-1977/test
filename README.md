@@ -7,8 +7,9 @@ This repository contains a preserved Ghidra-style decompilation of `kb.exe` and 
 - `kb.exe.cpp.c` is the original monolithic decompiler output. It is intentionally preserved unchanged.
 - `tools/index_decompilation.py` generates a conservative function index.
 - `tools/analyze_rtti.py` extracts observed RTTI references and dynamic-cast relationships.
-- The source has 735,668 lines and 1,956 likely function-definition candidates (1,951 named `FUN_...`). These are navigation candidates, not verified original source functions.
-- The RTTI pass identified 109 type names, 83 distinct source-to-target dynamic-cast pairs, and 328 recognized cast occurrences across 59 indexed functions.
+- The source has 735,668 lines. The corrected indexer identifies 12,644 candidate function definitions: 12,121 named `FUN_...` and 523 other/runtime names. These remain heuristic navigation candidates, not verified original source functions.
+- The RTTI pass identifies 109 referenced type names, 83 distinct source-to-target cast pairs, and 332 calls with two recognizable RTTI descriptors. The function indexer can associate 323 of those calls with candidate functions; 9 have no owner assigned by its signature heuristic.
+- 364 indexed functions contain RTTI evidence.
 
 ## Regenerate the function index
 
@@ -27,7 +28,7 @@ python3 tools/analyze_rtti.py kb.exe.cpp.c --out-dir docs
 This creates:
 
 - `docs/rtti-classes.csv` — observed type names and reference counts.
-- `docs/rtti-cast-edges.csv` — source and target RTTI descriptors passed to `__RTDynamicCast`, occurrence counts, and function locations.
+- `docs/rtti-cast-edges.csv` — source and target descriptors passed to `__RTDynamicCast`, occurrence counts, and indexed function locations where assignable.
 - `docs/function-rtti-references.csv` — indexed functions containing RTTI references.
 - `docs/rtti-analysis-summary.json` — machine-readable totals and limitations.
 
@@ -37,18 +38,20 @@ Run the analyzer regression tests with:
 python3 -m unittest discover -s tools -p 'test_*.py' -v
 ```
 
+The tests include a regression for Ghidra's backtick/apostrophe-quoted MSVC symbols. The original indexer treated some of those apostrophes as the start of a C character literal and swallowed later function boundaries; the corrected scanner strips only valid one-character literals while still masking comments and ordinary strings.
+
 ## Interpreting the RTTI evidence
 
 A recorded cast edge means the decompiled code passes the two descriptors to the runtime cast helper. It is useful evidence for class relationships and subsystem boundaries, but it is **not** proof that the source type directly inherits from the target type. Runtime casts may traverse multiple inheritance levels, and decompiler output may have incomplete or ambiguous type information.
 
-The strongest repeated relationships in this pass include:
+The most frequently observed cast pairs include:
 
 - `client_arena_actor_c` → `client_chesspiece_c` (57 observed casts).
 - `client_c` → `client_arena_actor_c` (27).
 - `gui_frameobject_c` → `gui_picture_c` (26).
 - `FrameObject_c` → `gui_frameobject_c` (17).
 
-These are cast observations, not a reconstructed inheritance declaration.
+These are cast observations, not reconstructed inheritance declarations. Some cast sites remain unassigned to a function because their surrounding signature did not match the conservative indexer.
 
 ## Important limitations
 
