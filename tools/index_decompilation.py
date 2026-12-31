@@ -5,16 +5,24 @@ This does not claim to reconstruct source semantics. It records source line rang
 for top-level function bodies using brace counting that ignores comments/strings.
 """
 from __future__ import annotations
+
 import argparse
 import csv
 import json
 import re
 from pathlib import Path
 
-SIGNATURE = re.compile(r"^([A-Za-z_][A-Za-z0-9_ *:&<>]*?)[ ]+([A-Za-z_][A-Za-z0-9_:]*)[(](.*)[)][ ]*$")
+SIGNATURE = re.compile(
+    r"^([A-Za-z_][\w\s\*:&<>]*?)\s+([A-Za-z_][\w:]*)\((.*)\)\s*$"
+)
+CHAR_LITERAL = re.compile(r"'(?:\\.|[^'\\])'")
 
 
 def mask_non_code(line: str, state: dict) -> str:
+    # Ghidra uses backtick/apostrophe pairs inside demangled MSVC symbols.
+    # Only strip valid one-character C literals; treating every apostrophe as
+    # a quote can swallow all subsequent functions after such a symbol.
+    line = CHAR_LITERAL.sub(lambda match: " " * len(match.group(0)), line)
     out = []
     i = 0
     n = len(line)
@@ -29,14 +37,13 @@ def mask_non_code(line: str, state: dict) -> str:
             state["block"] = False
             continue
         if state.get("string"):
-            q = state["string"]
             ch = line[i]
             if ch == "\\":
                 out.extend("  ")
                 i += 2
                 continue
-            if ch == q:
-                state["string"] = None
+            if ch == '"':
+                state["string"] = False
             out.append(" ")
             i += 1
             continue
@@ -48,8 +55,8 @@ def mask_non_code(line: str, state: dict) -> str:
             out.extend("  ")
             i += 2
             continue
-        if line[i] in ('"', "'"):
-            state["string"] = line[i]
+        if line[i] == '"':
+            state["string"] = True
             out.append(" ")
             i += 1
             continue
@@ -103,7 +110,9 @@ def main():
     args.csv.parent.mkdir(parents=True, exist_ok=True)
     args.json.parent.mkdir(parents=True, exist_ok=True)
     with args.csv.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]) if rows else ["name"])
+        writer = csv.DictWriter(
+            stream, fieldnames=list(rows[0]) if rows else ["name"]
+        )
         writer.writeheader()
         writer.writerows(rows)
     summary = {
@@ -111,14 +120,16 @@ def main():
         "total_lines": total_lines,
         "candidate_functions": len(rows),
         "auto_named_functions": sum(row["kind"] == "auto_named" for row in rows),
-        "named_or_runtime_functions": sum(row["kind"] == "named_or_runtime" for row in rows),
+        "named_or_runtime_functions": sum(
+            row["kind"] == "named_or_runtime" for row in rows
+        ),
         "limitations": [
             "Heuristic signature detection; inspect results before relying on ranges.",
             "Does not infer original types, class ownership, calling conventions, or semantics.",
             "Does not compile or rewrite the decompiler output.",
         ],
     }
-    args.json.write_text(json.dumps(summary, indent=2) + chr(10), encoding="utf-8")
+    args.json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 
