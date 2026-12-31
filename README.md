@@ -1,14 +1,16 @@
 # KB executable decompilation — recovery workspace
 
-This repository contains a preserved Ghidra-style decompilation of `kb.exe` and a first, reproducible navigation layer for studying it.
+This repository contains a preserved Ghidra-style decompilation of `kb.exe` and reproducible navigation and structural-analysis tools.
 
 ## Current state
 
 - `kb.exe.cpp.c` is the original monolithic decompiler output. It is intentionally preserved unchanged.
-- `tools/index_decompilation.py` generates a CSV function index and a JSON summary.
-- The current source has 735,668 lines. The analyzer identified 1,956 likely function definitions; 1,951 use Ghidra-style `FUN_...` names. These are navigation candidates, not verified original source functions.
+- `tools/index_decompilation.py` generates a conservative function index.
+- `tools/analyze_rtti.py` extracts observed RTTI references and dynamic-cast relationships.
+- The source has 735,668 lines and 1,956 likely function-definition candidates (1,951 named `FUN_...`). These are navigation candidates, not verified original source functions.
+- The RTTI pass identified 109 type names, 83 distinct source-to-target dynamic-cast pairs, and 328 recognized cast occurrences across 59 indexed functions.
 
-## Regenerate the index
+## Regenerate the function index
 
 ```sh
 python3 tools/index_decompilation.py kb.exe.cpp.c \
@@ -16,7 +18,37 @@ python3 tools/index_decompilation.py kb.exe.cpp.c \
   --json docs/function-index-summary.json
 ```
 
-The script uses a conservative signature pattern and brace counting that ignores comments and quoted strings. It does not modify the decompiled source.
+## Regenerate RTTI reports
+
+```sh
+python3 tools/analyze_rtti.py kb.exe.cpp.c --out-dir docs
+```
+
+This creates:
+
+- `docs/rtti-classes.csv` — observed type names and reference counts.
+- `docs/rtti-cast-edges.csv` — source and target RTTI descriptors passed to `__RTDynamicCast`, occurrence counts, and function locations.
+- `docs/function-rtti-references.csv` — indexed functions containing RTTI references.
+- `docs/rtti-analysis-summary.json` — machine-readable totals and limitations.
+
+Run the analyzer regression tests with:
+
+```sh
+python3 -m unittest discover -s tools -p 'test_*.py' -v
+```
+
+## Interpreting the RTTI evidence
+
+A recorded cast edge means the decompiled code passes the two descriptors to the runtime cast helper. It is useful evidence for class relationships and subsystem boundaries, but it is **not** proof that the source type directly inherits from the target type. Runtime casts may traverse multiple inheritance levels, and decompiler output may have incomplete or ambiguous type information.
+
+The strongest repeated relationships in this pass include:
+
+- `client_arena_actor_c` → `client_chesspiece_c` (57 observed casts).
+- `client_c` → `client_arena_actor_c` (27).
+- `gui_frameobject_c` → `gui_picture_c` (26).
+- `FrameObject_c` → `gui_frameobject_c` (17).
+
+These are cast observations, not a reconstructed inheritance declaration.
 
 ## Important limitations
 
@@ -24,7 +56,7 @@ This is **not yet recovered, buildable source code**. Decompiler output commonly
 
 - `undefined*`, `DAT_...`, `PTR_...`, `FUN_...`, and similar names must not be renamed or typed by guesswork.
 - A function's source line range does not establish its original class, overload identity, or calling convention.
-- The index is heuristic. Validate any range against the original file before editing it.
+- Function and RTTI reports use conservative heuristics. Validate any range against the original file before editing it.
 - The output is Windows-oriented (Win32 declarations/imports are present); a Linux build is not implied.
 - No source semantics, algorithms, or missing assets have been reconstructed by this tooling.
 
@@ -32,11 +64,11 @@ This is **not yet recovered, buildable source code**. Decompiler output commonly
 
 1. Preserve the executable, original decompilation, hashes, and tool/version metadata.
 2. Recover PE metadata: architecture, image base, sections, imports, exports, resources, compiler/runtime hints, and symbols if available.
-3. Partition the analysis by address ranges and subsystem evidence (imports, strings, RTTI/vtables, call graph), not arbitrary line chunks.
-4. Recover class layouts and virtual dispatch from RTTI/vtables before assigning C++ class ownership.
+3. Use RTTI and dynamic-cast references to prioritize likely class families; validate class layouts and virtual dispatch before assigning class ownership.
+4. Partition analysis by address ranges and subsystem evidence (imports, strings, RTTI/vtables, call graph), not arbitrary line chunks.
 5. Replace synthetic names and guessed types only when supported by cross-references, call sites, constants, and behavior.
 6. Build focused tests or harnesses for recovered routines; keep uncertain reconstructions clearly marked.
 
 ## Provenance
 
-The source file is the user's uploaded `kb.exe.cpp.c`, already present in this repository at the time this workspace was prepared. This change adds documentation and indexing tools only; it does not replace or rewrite the dump.
+The source file is the user's uploaded `kb.exe.cpp.c`, already present in this repository. These tools and reports are additive; they do not replace or rewrite the original dump.
