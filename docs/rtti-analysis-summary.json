@@ -1,0 +1,17 @@
+{
+  "input": "kb.exe.cpp.c",
+  "total_lines": 735668,
+  "indexed_function_candidates": 12644,
+  "unique_rtti_types": 111,
+  "unique_dynamic_cast_edges": 85,
+  "recognized_dynamic_cast_occurrences": 353,
+  "casts_assigned_to_indexed_functions": 344,
+  "casts_without_indexed_function_owner": 9,
+  "functions_with_rtti_evidence": 364,
+  "limitations": [
+    "RTTI references are observed evidence, not a complete class inventory.",
+    "Dynamic-cast edges record source and target descriptors passed to __RTDynamicCast; they do not prove direct inheritance.",
+    "The function boundaries use the same conservative heuristic as the function indexer.",
+    "No class layouts, vtable slot meanings, or original source names are inferred."
+  ]
+}
