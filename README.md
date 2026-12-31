@@ -8,7 +8,7 @@ This repository contains a preserved Ghidra-style decompilation of `kb.exe` and 
 - `tools/index_decompilation.py` generates a conservative function index.
 - `tools/analyze_rtti.py` extracts observed RTTI references and dynamic-cast relationships.
 - The source has 735,668 lines. The corrected indexer identifies 12,644 candidate function definitions: 12,121 named `FUN_...` and 523 other/runtime names. These remain heuristic navigation candidates, not verified original source functions.
-- The RTTI pass identifies 109 referenced type names, 83 distinct source-to-target cast pairs, and 332 calls with two recognizable RTTI descriptors. The function indexer can associate 323 of those calls with candidate functions; 9 have no owner assigned by its signature heuristic.
+- The RTTI pass identifies 111 referenced type names, 85 distinct source-to-target cast pairs, and 353 calls with two recognizable RTTI descriptors (including templated `LuaFuncArgs` types). The function indexer can associate 344 of those calls with candidate functions; 9 have no owner assigned by its signature heuristic.
 - 364 indexed functions contain RTTI evidence.
 
 ## Regenerate the function index
@@ -49,6 +49,7 @@ The most frequently observed cast pairs include:
 - `client_arena_actor_c` → `client_chesspiece_c` (57 observed casts).
 - `client_c` → `client_arena_actor_c` (27).
 - `gui_frameobject_c` → `gui_picture_c` (26).
+- `LuaFuncArgs_c::Argument_t` → `LuaFuncArgs_c::ArgumentTyped_t<>` (19).
 - `FrameObject_c` → `gui_frameobject_c` (17).
 
 These are cast observations, not reconstructed inheritance declarations. Some cast sites remain unassigned to a function because their surrounding signature did not match the conservative indexer.
