@@ -1,0 +1,26 @@
+name: Analysis tools
+
+on:
+  push:
+    paths:
+      - "tools/**"
+      - ".github/workflows/analysis-tools.yml"
+  pull_request:
+    paths:
+      - "tools/**"
+      - ".github/workflows/analysis-tools.yml"
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile analysis tools
+        run: python -m compileall -q tools
+      - name: Run regression tests
+        run: python -m unittest discover -s tools -p "test_*.py" -v
