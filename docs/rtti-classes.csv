@@ -25,7 +25,9 @@ FrameText_c,4,4,0,4,569858
 FrameTiledPicture_c,2,2,0,2,569709
 FrameVideo_c,1,1,0,1,569747
 Frame_c,3,3,3,0,164147
-LuaFuncArgs_c::Argument_t,21,21,0,0,99659
+LuaFuncArgs_c::ArgumentTyped_t<>,19,19,0,19,99660
+LuaFuncArgs_c::ArgumentTyped_t<long>,2,2,0,2,353951
+LuaFuncArgs_c::Argument_t,21,21,21,0,99659
 RenderTextureObject_c,4,4,3,0,298645
 RenderVideoTexture_c,1,1,0,1,575677
 SceneAnimMesh_c,2,2,0,2,673811
