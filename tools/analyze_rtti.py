@@ -17,7 +17,7 @@ from pathlib import Path
 SIGNATURE = re.compile(
     r"^([A-Za-z_][A-Za-z0-9_ *:&<>]*?)[ ]+([A-Za-z_][A-Za-z0-9_:]*)[(](.*)[)][ ]*$"
 )
-RTTI_REF = re.compile(r"&([A-Za-z_][A-Za-z0-9_:]*)::RTTI_Type_Descriptor")
+RTTI_REF = re.compile(r"&([A-Za-z_][A-Za-z0-9_:<> ,]*)::RTTI_Type_Descriptor")
 DYNAMIC_CAST = re.compile(r"___RTDynamicCast\s*\(([^;]*?)\);", re.S)
 CHAR_LITERAL = re.compile(r"'(?:\\.|[^'\\])'")
 
