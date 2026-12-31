@@ -31,7 +31,7 @@ def mask_non_code(line: str, state: dict) -> str:
         if state.get("string"):
             q = state["string"]
             ch = line[i]
-            if ch == "\\\\":
+            if ch == "\\":
                 out.extend("  ")
                 i += 2
                 continue
