@@ -1,0 +1,16 @@
+{
+  "input": "kb.exe.cpp.c",
+  "total_lines": 735668,
+  "indexed_functions": 12644,
+  "functions_with_outgoing_calls": 9586,
+  "call_sites_to_FUN_symbols": 71748,
+  "resolved_call_sites": 70770,
+  "unresolved_call_sites": 978,
+  "unique_resolved_call_edges": 38463,
+  "unique_unresolved_targets": 229,
+  "limitations": [
+    "Only syntactic calls to FUN_... names are counted; indirect calls and vtable dispatch are not resolved.",
+    "Targets absent from the heuristic function index are reported as unresolved, not guessed.",
+    "Call edges show references in decompiler output, not necessarily runtime-reachable paths."
+  ]
+}
