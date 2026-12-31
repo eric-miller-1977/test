@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-SIGNATURE = re.compile(r"^([A-Za-z_][\\w\\s\\*:&<>]*?)\\s+([A-Za-z_][\\w:]*)\\((.*)\\)\\s*$")
+SIGNATURE = re.compile(r"^([A-Za-z_][A-Za-z0-9_ *:&<>]*?)[ ]+([A-Za-z_][A-Za-z0-9_:]*)[(](.*)[)][ ]*$")
 
 
 def mask_non_code(line: str, state: dict) -> str:
@@ -118,7 +118,7 @@ def main():
             "Does not compile or rewrite the decompiler output.",
         ],
     }
-    args.json.write_text(json.dumps(summary, indent=2) + "\\n", encoding="utf-8")
+    args.json.write_text(json.dumps(summary, indent=2) + chr(10), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 
