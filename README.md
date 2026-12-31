@@ -54,6 +54,32 @@ The most frequently observed cast pairs include:
 
 These are cast observations, not reconstructed inheritance declarations. Some cast sites remain unassigned to a function because their surrounding signature did not match the conservative indexer.
 
+## Direct-call graph
+
+Regenerate the direct-call reports with:
+
+```sh
+python3 tools/analyze_callgraph.py kb.exe.cpp.c --out-dir docs
+```
+
+The current pass found 71,748 syntactic calls to `FUN_...` symbols:
+
+- 70,770 call sites resolve to indexed function candidates.
+- 978 call sites target 229 names not present in the function index; these are reported as unresolved.
+- 38,463 distinct caller-to-callee edges were identified across 9,586 functions with outgoing direct calls.
+
+The most frequently referenced indexed targets include `FUN_00403380` (4,317 call sites), `FUN_00403dd0` (4,256), `FUN_00678820` (3,518), and `FUN_00403a60` (2,353). These are useful starting points for identifying shared runtime helpers, but call frequency alone does not establish semantic importance.
+
+The analyzer creates:
+
+- `docs/callgraph-edges.csv` — caller/callee pairs and call-site counts.
+- `docs/callgraph-functions.csv` — per-function incoming and outgoing call metrics.
+- `docs/callgraph-top-called.csv` — the 50 most frequently called indexed functions.
+- `docs/callgraph-unresolved-targets.csv` — unresolved target names and counts.
+- `docs/callgraph-analysis-summary.json` — machine-readable totals and limitations.
+
+This graph covers only syntactic direct calls written as `FUN_...`. It does not resolve indirect calls, virtual dispatch, function pointers, or runtime reachability.
+
 ## Important limitations
 
 This is **not yet recovered, buildable source code**. Decompiler output commonly contains synthetic names, guessed types, flattened class methods, unresolved globals, imported API declarations, and compiler/runtime artifacts.
